@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clare Palmer Creative — Rate Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#f7f6f2;color:#1a1a1a;min-height:100vh;padding:2rem 1rem}
+.rc{max-width:660px;margin:0 auto}
+.rc-eyebrow{font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#888;font-weight:500;margin-bottom:4px}
+.rc-title{font-family:'DM Serif Display',serif;font-size:30px;color:#1a1a1a;font-weight:400;margin-bottom:4px}
+.rc-sub{font-size:13px;color:#666;margin-bottom:2rem}
+.section{margin-bottom:1.75rem}
+.section-label{font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#888;font-weight:500;margin-bottom:8px}
+.section-note{font-size:12px;color:#999;margin-bottom:10px}
+.divider{border:none;border-top:0.5px solid #e0ded8;margin:1.5rem 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.option{background:#fff;border:0.5px solid #e0ded8;border-radius:12px;padding:0.85rem 1rem;cursor:pointer;transition:border-color 0.15s}
+.option:hover{border-color:#bbb}
+.option.selected{border:1.5px solid #3b7dd8;background:#eef4fd}
+.option-label{font-size:13px;color:#666;margin-bottom:3px}
+.option.selected .option-label{color:#1e55a0}
+.option-price{font-family:'DM Serif Display',serif;font-size:18px;color:#1a1a1a;font-weight:400}
+.option.selected .option-price{color:#1e55a0}
+.option-note{font-size:11px;color:#aaa;margin-top:2px}
+.option.selected .option-note{color:#3b7dd8;opacity:0.8}
+.checkbox-grid{display:flex;flex-direction:column;gap:6px}
+.check-item{display:flex;align-items:center;justify-content:space-between;background:#fff;border:0.5px solid #e0ded8;border-radius:8px;padding:0.7rem 1rem;cursor:pointer;transition:border-color 0.15s}
+.check-item:hover{border-color:#bbb}
+.check-item.selected{border:1.5px solid #3b7dd8;background:#eef4fd}
+.check-left{display:flex;align-items:center;gap:10px}
+.check-box{width:16px;height:16px;border-radius:4px;border:0.5px solid #ccc;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.check-item.selected .check-box{background:#3b7dd8;border-color:#3b7dd8}
+.check-mark{width:8px;height:8px;background:white;clip-path:polygon(14% 44%,0 65%,50% 100%,100% 16%,80% 0%,43% 62%);display:none}
+.check-item.selected .check-mark{display:block}
+.check-label{font-size:13px;color:#666}
+.check-item.selected .check-label{color:#1e55a0}
+.check-price{font-size:13px;font-weight:500;color:#888;white-space:nowrap}
+.check-item.selected .check-price{color:#1e55a0}
+.qty-controls{display:flex;align-items:center;gap:10px}
+.qty-btn{width:28px;height:28px;border-radius:50%;border:0.5px solid #ccc;background:#fff;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:#1a1a1a;line-height:1}
+.qty-btn:hover{border-color:#888}
+.qty-val{font-size:14px;font-weight:500;color:#1a1a1a;min-width:20px;text-align:center}
+.qty-row{display:flex;align-items:center;justify-content:space-between;background:#fff;border:0.5px solid #e0ded8;border-radius:8px;padding:0.7rem 1rem}
+.qty-label{font-size:13px;color:#666}
+.receipt{background:#fff;border-radius:12px;padding:1.25rem;margin-top:2rem;border:0.5px solid #e0ded8}
+.receipt-title{font-family:'DM Serif Display',serif;font-size:18px;color:#1a1a1a;margin-bottom:1rem;font-weight:400}
+.receipt-empty{font-size:13px;color:#aaa;text-align:center;padding:1rem 0}
+.r-row{display:flex;justify-content:space-between;padding:6px 0;border-top:0.5px solid #e0ded8;font-size:13px}
+.r-label{color:#666}
+.r-val{color:#1a1a1a;font-weight:500}
+.r-total{display:flex;justify-content:space-between;padding:12px 0 0;border-top:1px solid #ccc;margin-top:4px}
+.r-total-label{font-family:'DM Serif Display',serif;font-size:16px;color:#1a1a1a}
+.r-total-val{font-family:'DM Serif Display',serif;font-size:24px;color:#1a1a1a}
+.r-note{font-size:11px;color:#aaa;margin-top:10px;line-height:1.5}
+.footer{text-align:center;font-size:12px;color:#aaa;margin-top:2rem;padding-bottom:2rem}
+</style>
+</head>
+<body>
+<div class="rc">
+  <p class="rc-eyebrow">Clare Palmer Creative</p>
+  <h1 class="rc-title">Build your package</h1>
+  <p class="rc-sub">Select your options below to see an instant price estimate. All prices in CAD.</p>
+
+  <div class="section">
+    <p class="section-label">Video package</p>
+    <p class="section-note">Organic usage included for 90 days. All videos edited, captioned, and hook-led.</p>
+    <div class="grid">
+      <div class="option" data-group="package" data-price="250" data-label="Single video" data-qty="1" onclick="selectPackage(this)">
+        <p class="option-label">Single video</p>
+        <p class="option-price">$250</p>
+        <p class="option-note">30–60 sec</p>
+      </div>
+      <div class="option" data-group="package" data-price="675" data-label="Bundle of 3" data-qty="3" onclick="selectPackage(this)">
+        <p class="option-label">Bundle of 3</p>
+        <p class="option-price">$675</p>
+        <p class="option-note">Save $75</p>
+      </div>
+      <div class="option" data-group="package" data-price="1100" data-label="Bundle of 5" data-qty="5" onclick="selectPackage(this)">
+        <p class="option-label">Bundle of 5</p>
+        <p class="option-price">$1,100</p>
+        <p class="option-note">Save $150</p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="section">
+    <p class="section-label">Usage rights</p>
+    <p class="section-note">Per video, added to base rate.</p>
+    <div class="checkbox-grid">
+      <div class="check-item" data-group="usage" data-price="75" data-label="Extended organic use (6 months)" data-per-video="true" onclick="toggleCheck(this)">
+        <div class="check-left"><div class="check-box"><div class="check-mark"></div></div><span class="check-label">Extended organic use (6 months)</span></div>
+        <span class="check-price">+$75/video</span>
+      </div>
+      <div class="check-item" data-group="usage" data-price="125" data-label="Extended organic use (12 months)" data-per-video="true" onclick="toggleCheck(this)">
+        <div class="check-left"><div class="check-box"><div class="check-mark"></div></div><span class="check-label">Extended organic use (12 months)</span></div>
+        <span class="check-price">+$125/video</span>
+      </div>
+      <div class="check-item" data-group="usage" data-price="75" data-label="Paid ad usage (30 days)" data-per-video="true" onclick="toggleCheck(this)">
+        <div class="check-left"><div class="check-box"><div class="check-mark"></div></div><span class="check-label">Paid ad usage (30 days)</span></div>
+        <span class="check-price">+$75/video</span>
+      </div>
+      <div class="check-item" data-group="usage" data-price="150" data-label="Paid ad usage (90 days)" data-per-video="true" onclick="toggleCheck(this)">
+        <div class="check-left"><div class="check-box"><div class="check-mark"></div></div><span class="check-label">Paid ad usage (90 days)</span></div>
+        <span class="check-price">+$150/video</span>
+      </div>
+      <div class="check-item" data-group="usage" data-price="250" data-label="Perpetuity/buyout" data-per-video="true" onclick="toggleCheck(this)">
+        <div class="check-left"><div class="check-box"><div class="check-mark"></div></div><span class="check-label">Perpetuity/buyout</span></div>
+        <span class="check-price">+$250/video</span>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="section">
+    <p class="section-label">Add-ons</p>
+    <div class="checkbox-grid">
+      <div class="check-item" data-group="addon" data-price="75" data-label="Hook/CTA variations" data-has-qty="true" onclick="toggleCheck(this)">
+        <div class="check-left"><div class="check-box"><div class="check-mark"></div></div><span class="check-label">Hook/CTA variations (+$75 each)</span></div>
+        <div class="qty-controls" onclick="event.stopPropagation()">
+          <button class="qty-btn" onclick="changeQty(this,-1)">-</button>
+          <span class="qty-val">1</span>
+          <button class="qty-btn" onclick="changeQty(this,1)">+</button>
+        </div>
+      </div>
+      <div class="check-item" data-group="addon" data-price="75" data-label="Whitelisting/Spark Ads" data-suffix="/month" onclick="toggleCheck(this)">
+        <div class="check-left"><div class="check-box"><div class="check-mark"></div></div><span class="check-label">Whitelisting/Spark Ads</span></div>
+        <span class="check-price">+$75/month</span>
+      </div>
+      <div class="check-item" data-group="addon" data-price="75" data-label="Raw footage" onclick="toggleCheck(this)">
+        <div class="check-left"><div class="check-box"><div class="check-mark"></div></div><span class="check-label">Raw footage</span></div>
+        <span class="check-price">+$75 flat</span>
+      </div>
+      <div class="check-item" data-group="addon" data-price="100" data-label="Rush delivery (under 48h)" onclick="toggleCheck(this)">
+        <div class="check-left"><div class="check-box"><div class="check-mark"></div></div><span class="check-label">Rush delivery (under 48h)</span></div>
+        <span class="check-price">+$100 flat</span>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="section">
+    <p class="section-label">Event coverage</p>
+    <p class="section-note">On-site content capture. Edited deliverables quoted separately. Travel outside GTA quoted on request.</p>
+    <div class="qty-row">
+      <span class="qty-label">Hours on-site ($50/hour, 2-hour minimum)</span>
+      <div class="qty-controls">
+        <button class="qty-btn" onclick="changeEventHours(-1)">-</button>
+        <span class="qty-val" id="event-hours">0</span>
+        <button class="qty-btn" onclick="changeEventHours(1)">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="receipt">
+    <p class="receipt-title">Estimate</p>
+    <div id="receipt-body"><p class="receipt-empty">Select your options above to see your estimate.</p></div>
+  </div>
+
+  <p class="footer">Clare Palmer Creative &bull; clarepalmercreative.com</p>
+</div>
+
+<script>
+var packageQty = 1;
+
+function selectPackage(el){
+  document.querySelectorAll('[data-group="package"]').forEach(function(e){ e.classList.remove('selected'); });
+  el.classList.add('selected');
+  packageQty = parseInt(el.dataset.qty);
+  updateReceipt();
+}
+
+function toggleCheck(el){
+  el.classList.toggle('selected');
+  updateReceipt();
+}
+
+function changeQty(btn, delta){
+  var row = btn.closest('.check-item');
+  var valEl = row.querySelector('.qty-val');
+  var val = Math.max(1, parseInt(valEl.textContent) + delta);
+  valEl.textContent = val;
+  if(!row.classList.contains('selected')) row.classList.add('selected');
+  updateReceipt();
+}
+
+function changeEventHours(delta){
+  var el = document.getElementById('event-hours');
+  var val = Math.max(0, parseInt(el.textContent) + delta);
+  el.textContent = val;
+  updateReceipt();
+}
+
+function updateReceipt(){
+  var lines = [];
+  var total = 0;
+
+  var pkgEl = document.querySelector('[data-group="package"].selected');
+  if(pkgEl){
+    var pkgPrice = parseInt(pkgEl.dataset.price);
+    lines.push({label: pkgEl.dataset.label, val: '$' + pkgPrice.toLocaleString()});
+    total += pkgPrice;
+  }
+
+  document.querySelectorAll('[data-group="usage"].selected').forEach(function(el){
+    var price = parseInt(el.dataset.price);
+    var lineTotal = price * packageQty;
+    var suffix = packageQty > 1 ? ' x' + packageQty + ' videos' : '';
+    lines.push({label: el.dataset.label + suffix, val: '+$' + lineTotal.toLocaleString()});
+    total += lineTotal;
+  });
+
+  document.querySelectorAll('[data-group="addon"].selected').forEach(function(el){
+    var price = parseInt(el.dataset.price);
+    var label = el.dataset.label;
+    var suffix = el.dataset.suffix || '';
+    if(el.dataset.hasQty){
+      var qty = parseInt(el.querySelector('.qty-val').textContent);
+      var lineTotal = price * qty;
+      lines.push({label: label + ' x' + qty, val: '+$' + lineTotal.toLocaleString()});
+      total += lineTotal;
+    } else {
+      lines.push({label: label + (suffix ? ' (' + suffix.replace('/','') + ')' : ''), val: '+$' + price + (suffix || '')});
+      total += price;
+    }
+  });
+
+  var eventHrs = parseInt(document.getElementById('event-hours').textContent);
+  if(eventHrs > 0){
+    var hrs = Math.max(2, eventHrs);
+    var eventCost = hrs * 50;
+    lines.push({label: 'Event coverage (' + hrs + 'h)', val: '+$' + eventCost});
+    total += eventCost;
+  }
+
+  var body = document.getElementById('receipt-body');
+  if(lines.length === 0){
+    body.innerHTML = '<p class="receipt-empty">Select your options above to see your estimate.</p>';
+    return;
+  }
+
+  var html = lines.map(function(l){
+    return '<div class="r-row"><span class="r-label">' + l.label + '</span><span class="r-val">' + l.val + '</span></div>';
+  }).join('');
+  html += '<div class="r-total"><span class="r-total-label">Estimated total</span><span class="r-total-val">$' + total.toLocaleString() + '</span></div>';
+  html += '<p class="r-note">This is an estimate only. Final quote sent via invoice. Usage rights are per video and applied to your selected package quantity.</p>';
+  body.innerHTML = html;
+}
+</script>
+</body>
+</html>
